@@ -129,6 +129,8 @@ gh pr view --json url,body,isDraft,baseRefName 2>/dev/null
   <one-line capture of the user's intent if known from the conversation; otherwise omit this section>
   ````
 
+  - This template is the PR body. If the `pr` skill loads while you write it, add its Evidence and Merge Danger sections below `## Why`.
+
 - Open ready-for-review unless `--skip-checks` was used:
 
   ```bash

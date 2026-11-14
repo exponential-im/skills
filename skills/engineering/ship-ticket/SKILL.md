@@ -142,6 +142,7 @@ gh pr view --json url,body,isDraft,baseRefName 2>/dev/null
   ````
 
   - The acceptance-criteria list comes from parsing `- [ ]` lines under the Ticket's "Acceptance criteria" heading. If the Ticket body doesn't have one, drop the section.
+  - This template is the PR body. If the `pr` skill loads while you write it, add its Evidence and Merge Danger sections below the acceptance criteria. Never drop the `Ships:` line or the Exponential link: stack mode and the reader both depend on them.
   - The Exponential URL: if `exponential` config exposes a base URL (e.g. `https://app.exponential.im`), build `<base>/tickets/<cuid>`. If unknown, omit the link.
 
 - Open ready-for-review unless `--skip-checks` was used:

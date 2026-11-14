@@ -40,9 +40,11 @@ The body holds the options you're offering and your recommendation with its reas
 
 Put the label in the question you ask: **"Q5 (D-0006): …"**.
 
+`/grilling` asks a round of several questions at once. Log every question in the round before you send it, so each one carries its label.
+
 ## For each reply (agent identity)
 
-Sort the reply into one of these:
+A reply usually answers several questions of the round. Sort each answer into one of these:
 
 - **A clear answer.** "Yes" or "agree" to your recommendation, a chosen option, or the developer's own stated answer. Update the decision:
   - `--statement`: the resolved decision, as one line ("Use Redis for the cache").

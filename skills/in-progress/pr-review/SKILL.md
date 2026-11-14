@@ -26,7 +26,7 @@ Also capture the commit list: `git log <fixed-point>..HEAD --oneline` or from `g
 **First, load the repo's own contracts.** Do this before reading the diff, not after — you cannot spot a violated invariant you've never read. Cheap and high-yield:
 
 - `docs/adr/` (or `docs/decisions/`, `docs/rfcs/`) — read the ADRs the diff touches, **and any the PR description cites**. An ADR that contradicts the code it describes is a defect, not a docs nit: other teams build against the document, not your implementation. Say which of the two is wrong.
-- `CONTEXT.md` / `docs/agents/domain.md` / any glossary — if the repo defines a ubiquitous language, naming that fights it is a real maintenance cost, and a banned-synonym list is a checkable rule rather than a matter of taste.
+- `GLOSSARY.md` / `docs/agents/domain.md` / any glossary — if the repo defines a ubiquitous language, naming that fights it is a real maintenance cost, and a banned-synonym list is a checkable rule rather than a matter of taste.
 - `AGENTS.md` / `CLAUDE.md` / `CONTRIBUTING.md` — conventions, git flow, and known tooling traps.
 - The originating issue/PRD **only** far enough to know what the change was *for*. Judging the diff against the spec is `code-review`'s job — don't duplicate it. You want intent as context for risk, not a conformance audit.
 
