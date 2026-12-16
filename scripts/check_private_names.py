@@ -1,11 +1,18 @@
 #!/usr/bin/env python3
-"""Fail when a team's private name appears in this public repo.
+"""Fail when private names or personal data appear in this public repo.
 
 Usage: check_private_names.py              check all tracked files
        check_private_names.py --add NAME   add a name to the list
 
 private-names.txt holds SHA-256 hashes, so the list does not publish the names.
 A name is one word, or words joined by "-", and the match is case-sensitive.
+
+It also fails on personal data that needs no list:
+  - a home-folder path that names a person: /Users/<name>/, /home/<name>/, C:\\Users\\<name>\\
+  - a Claude project-folder name made from one: -Users-<name>-code-...
+  - an email address, apart from placeholders (you@example.com) and no-reply addresses
+
+Use a placeholder instead: /Users/you/, -Users-you-code-shop, you@example.com.
 CHANGELOG.md is history, so it is not checked.
 """
 import hashlib
@@ -17,6 +24,29 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 LIST = Path(__file__).resolve().parent / "private-names.txt"
 WORD = re.compile(r"[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*")
+
+PLACEHOLDERS = {"you", "me", "user", "username", "name", "yourname", "your-name", "runner", "shared"}
+HOME_PATH = re.compile(r"(?:/(?:Users|home)/|[A-Za-z]:\\Users\\)([A-Za-z][\w.-]*)")
+PROJECT_DIR = re.compile(r"-Users-([A-Za-z][A-Za-z0-9.]*)-")
+EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
+ALLOWED_EMAIL = re.compile(
+    r"(@example\.(com|org|net)$|@users\.noreply\.github\.com$|^no-?reply@|^git@"
+    r"|^(you|user|name|someone|me)@)",
+    re.IGNORECASE,
+)
+
+
+def personal_data(line):
+    """Personal data in a line that no hash list is needed to spot."""
+    for match in HOME_PATH.finditer(line):
+        if match.group(1).lower() not in PLACEHOLDERS and not match.group(1).startswith("$"):
+            yield f"home folder path: {match.group(0)}"
+    for match in PROJECT_DIR.finditer(line):
+        if match.group(1).lower() not in PLACEHOLDERS:
+            yield f"project folder name: {match.group(0)}"
+    for match in EMAIL.finditer(line):
+        if not ALLOWED_EMAIL.search(match.group(0)):
+            yield f"email address: {match.group(0)}"
 
 
 def digest(word):
@@ -51,7 +81,10 @@ def main(argv):
             for word in sorted({w for w in words(line) if digest(w) in names}):
                 print(f"{name}:{number}: private name: {word}")
                 found += 1
-    print(f"{found} private names found")
+            for problem in personal_data(line):
+                print(f"{name}:{number}: {problem}")
+                found += 1
+    print(f"{found} private names or personal data found")
     return 1 if found else 0
 
 

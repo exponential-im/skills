@@ -35,7 +35,7 @@ The `docs/engineering/` and `docs/productivity/` pages are vendored from upstrea
 
 ## Keep it general
 
-These skills are public and any team can install them. Do not put a team's names, tickets, data or terms in them. Use made-up examples from an online shop. A team's own content goes in its own repo, under `docs/agents/`, where the skills read it. `scripts/check_private_names.py` fails in CI when a listed name comes back. To add a name, run it with `--add <name>`: the list holds only hashes, so the names are not public.
+These skills are public and any team can install them. Do not put a team's names, tickets, data or terms in them. Use made-up examples from an online shop. A team's own content goes in its own repo, under `docs/agents/`, where the skills read it. No personal data either: no home-folder paths that name a person (`/Users/<name>/`), no Claude project-folder names made from them, no email addresses, no personal ids. A skill that needs personal settings reads them from a local file outside the repo (see `skills/personal/daily-worklog`). `scripts/check_private_names.py` checks all of this: it fails in CI, and in the pre-commit hook in `.githooks/` (`npm install` turns it on, or run `git config core.hooksPath .githooks`). To add a private name or id, run it with `--add <name>`: the list holds only hashes, so the names are not public.
 
 ## Agent skills
 

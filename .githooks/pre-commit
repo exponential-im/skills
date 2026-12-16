@@ -1,0 +1,4 @@
+#!/bin/sh
+# Refuse a commit that brings back a private name or personal data
+# (scripts/check_private_names.py; CI runs the same check).
+exec python3 "$(git rev-parse --show-toplevel)/scripts/check_private_names.py"
