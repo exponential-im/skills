@@ -1065,6 +1065,9 @@ def main():
     parser.add_argument("--summary", action="store_true",
                         help="end-of-day mode: log TODAY (or --date), then print the short "
                              "summary the 18:00 task emails (scripts/daily_summary.py)")
+    parser.add_argument("--meetings-only", action="store_true",
+                        help="log only the day's attended Meetings; leave Claude sessions alone "
+                             "(for backfilling meetings into days already logged)")
     args = parser.parse_args()
 
     if not WORKSPACE:
@@ -1102,6 +1105,13 @@ def main():
     print(f"# Daily worklog — {day.isoformat()} ({TZ})"
           f"{'  [DRY RUN]' if args.dry_run else ''}\n")
 
+    if args.meetings_only:
+        failures = []
+        report_meetings(day, Directories(), args, failures)
+        for what, err in failures:
+            print(f"FAILED {what}: {err}")
+        return 1 if failures else 0
+
     sessions = discover(day_start, day_end)
     ignored = ignored_sessions()
     skipped = [x for x in sessions if x["sessionId"] in ignored]
@@ -1109,11 +1119,14 @@ def main():
     for x in skipped:
         print(f"Skipping ignored session {x['sessionId']} ({x.get('title') or 'untitled'})")
     print(f"Conversations with human turns: {len(sessions)}\n")
-    if not sessions:
-        print("Nothing to log.")
-        return 0
-
     directories = Directories()
+    if not sessions:
+        # A day with no conversations can still have meetings.
+        failures = []
+        report_meetings(day, directories, args, failures)
+        print("No conversations to log.")
+        return 1 if failures else 0
+
     records, failures = [], []
 
     for session in sessions:
