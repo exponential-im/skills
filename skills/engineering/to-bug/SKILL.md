@@ -29,9 +29,9 @@ git rev-parse --show-toplevel
 Then read `<root>/docs/agents/issue-tracker.md` and parse the coordinate lines. Real files in the wild carry all three of these shapes, so take the **first backticked token** after the label as the slug and the **second, if present**, as the CUID:
 
 ```
-- **Workspace**: `syntrofi`
-- **Workspace**: `syntrofi` (`cmk01wbrb000arzxzj8zy4czg`)
-- **Workspace**: `syntrofi` (CUID `cmk01wbrb000arzxzj8zy4czg`)
+- **Workspace**: `acme`
+- **Workspace**: `acme` (`cm0000000000000000000acme`)
+- **Workspace**: `acme` (CUID `cm0000000000000000000acme`)
 ```
 
 Read **Workspace**, **Product**, and **Default feature** (skip the feature when the line says `none` or `_(none…)_`). Prefer the CUID over the slug when both are present — it survives renames and drops the need for `--workspace`.
@@ -77,6 +77,8 @@ git rev-parse --short HEAD && git branch --show-current
 ```
 
 ### 4. Write the title and body
+
+Write both with `/ste`. Copy the failing output exactly.
 
 The title is **symptom-first**, not a fix instruction — `<what breaks> when <condition>`, around 70 characters. "Ticket list returns 500 when the product slug has a trailing space", not "Fix ticket list".
 
@@ -132,6 +134,35 @@ Keep the body tight. If the raw log runs long, put a trimmed extract in **Actual
 - `3` — minor or cosmetic
 - `4` — trivial
 
+### 5b. Labels
+
+A ticket carries labels from the workspace's **label rubric**: one repo label for each repo it touches, the topic labels that fit, and a Pillar when one fits (or `Process`, if the rubric says so). A **Pillar** is a workspace tag with category `pillar`. The Pillar page lists every ticket that carries its tag, so a ticket without the tag is invisible there.
+
+Find the rubric. In `<root>/docs/agents/issue-tracker.md`, find the line that contains `Label rubric`. Its first backticked token is an Exponential page id or a path to a Markdown file:
+
+```
+- **Label rubric**: Exponential page `cmx1xdbcr000wl208qi4ft6ou` (https://…)
+```
+
+Read a page with `exponential pages get <id> --json` (the `body` field). Read it once per run. Each label table has the label first and its id in backticks in the last column.
+
+**With a rubric**, choose for the bug:
+
+- **Pillar**: each Pillar whose "Use when" area the work is in. Add more than one only if the work moves both areas. If no Pillar fits and the rubric says so, add `Process` for process or meta work. Do not stretch a Pillar to cover the work.
+- **Repo**: one repo label for each repo the change touches. None for research, design or process work.
+- **Type**: the type labels the rubric asks for (for example `bug` on a `BUG`).
+- **Topic**: each topic label that fits. Add the Pillar its "Implies" column names too.
+- If the repo declares a default feature and it belongs to a Pillar, the bug usually does too.
+- Use the **ids** from the rubric. A slug can fail with "One or more tags are not available in this workspace".
+
+**Without a rubric**, choose Pillars only, and say "No label rubric in `docs/agents/issue-tracker.md`, so I set Pillars only" in the report:
+
+```bash
+exponential labels list --workspace <slug-or-cuid> --category pillar --json
+```
+
+Read each Pillar's description ("What it covers") and attach every Pillar whose area the work is in. Attach none if none fits. If the workspace has no Pillars, skip this step.
+
 ### 6. Cycle — probe before promising
 
 The user will often ask for the Ticket to land **in the current cycle**. Check whether the installed CLI can do that before claiming it did:
@@ -153,6 +184,7 @@ exponential tickets create \
   --status <BACKLOG|NEEDS_REFINEMENT|READY_TO_PLAN> \
   --priority <0-4>                 # only if step 5 set one
   --feature <feature-cuid>         # only if the repo declares a default feature
+  --label <label-id>               # only without the MCP, or Pillars without a rubric (repeatable)
   -t "<title>" \
   -b "$(cat <<'EOF'
 <body, per the template in step 4>
@@ -171,6 +203,16 @@ exponential tickets update --id <cuid> --branch "<shortId-lowercased>-<slug(titl
 
 Slug rules: lowercase, non-alphanumeric runs to `-`, trim leading/trailing `-`, cap at 50 chars. `EXPO-42` + "Ticket list returns 500 on trailing space" → `expo-42-ticket-list-returns-500-on-trailing-space`.
 
+Then set the labels from step 5b with one write, then read them back. Label rules in Exponential can add labels when the ticket is created, so start from what is already there:
+
+1. Read the ticket's tags: MCP `labels` `list_for_entity` with `{"entityType": "ticket", "entityId": "<cuid>"}`.
+2. Send **one** `labels` `set_for_entity` call with the tags already there plus every label you chose. It **replaces** the whole set, so a tag you leave out is removed.
+3. Read the tags back with `list_for_entity`. Every label you chose must be there. Report any that is missing.
+
+Without the Exponential MCP, pass every chosen id as `--label <id>` on `tickets create` instead (one call). Read the tags back with a GET to `<apiUrl>/api/trpc/tag.listForEntity?input=<URL-encoded {"json":{"entityType":"ticket","entityId":"<cuid>"}}>`, with the exponential's token as the Bearer token (`exponential-cli-nodejs/config.json` under `$HOME`).
+
+A body-only `tickets update` can reset the ticket type. If you update a body after create, read the type back with `tickets get` and fix it.
+
 If the create fails on an unknown product, fall back to `exponential products list --json` and ask — don't retry with a guess.
 
 ### 8. Attach the long evidence, then report
@@ -185,6 +227,7 @@ Then report, in a few lines:
 
 - `shortId` — title
 - Product, status, priority (or "unset")
+- Labels read back (or "none"), and "no label rubric" if there was none
 - Whether it was reproduced, stated explicitly
 - **If the cycle was requested but unsupported**: say it was not set, and that it needs setting in the app. Never let this pass silently — the user asked for it.
 - Next step: `/start-ticket <shortId>` to pick it up, or `/triage` to route it.

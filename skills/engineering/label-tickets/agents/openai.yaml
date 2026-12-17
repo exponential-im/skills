@@ -1,0 +1,3 @@
+interface:
+  display_name: "Label Tickets"
+  short_description: "Add missing repo labels and Pillars to open Exponential tickets"

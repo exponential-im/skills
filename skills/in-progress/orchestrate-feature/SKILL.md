@@ -1,6 +1,6 @@
 ---
 name: orchestrate-feature
-description: Drive the main flow from a settled grill to open PRs — /to-prd, /to-robo-prd, /to-tickets, then one build agent per unblocked ticket (/start-ticket, /implement, /ship-ticket) — delegating each phase to a subagent on the right model.
+description: Run the main flow from a settled grill to open PRs without typing each step — `/to-prd`, `/to-robo-prd` and `/to-tickets` in order, then one build agent per unblocked Ticket (`/start-ticket` → `/implement` → `/ship-ticket`), each in its own worktree. You are the conductor. Each phase runs in a subagent on the right model, and every question it raises is relayed to the human. Stops once before the build to get a yes on the fan-out plan. Builds in waves, and a Ticket starts only when all its blockers are merged. `--from prd|robo-prd|tickets|build` enters mid-chain for a given feature. `--merge` lets waves chain without a human merge. Never runs the grill. Use when `/grill-with-docs` has reached shared understanding and the user wants the PRD, the Tickets and the PRs done away from keyboard, or says "orchestrate this feature" or "/orchestrate-feature".
 argument-hint: "[feature cuid or name] [--from prd|robo-prd|tickets|build] [--merge]"
 disable-model-invocation: true
 ---

@@ -37,6 +37,13 @@ Keep steps 1–3 in **one unbroken context window** (don't compact or clear unti
 
 The limit on this is the **[smart zone](https://www.aihero.dev/ai-coding-dictionary/smart-zone)**: the window (~150k tokens on state-of-the-art models) within which the model still reasons sharply. If a session approaches it before `/to-tickets`, don't push on degraded; `/compact` at the nearest phase boundary and carry on (see Phase boundaries).
 
+### Adversarial verification
+
+Two skills, ported from Lauren Tan's pstack, that sit between `/implement` and `/ship-ticket` for a change you don't trust yet. `/code-review` asks whether the diff follows the standards and matches the spec; these ask whether it can be made to *fail*, and only a run counts as proof.
+
+- **`/interrogate`** — several sub-agents, each in its own worktree, try to break the diff (or a design, before `/to-tickets` cuts it). A finding survives only when rerunning its command reproduces the failure. Reports, never fixes; offers `/to-bug` to file each finding or `/tdd` to fix it with the repro as the red test.
+- **`/blast-radius`** — for the small diff that could break something *outside* the diff. It finds the one fact the change is safe because of and proves it by running real code, saying which rung of the certainty ladder it reached. Model-invoked, so `/code-review` can reach for it too.
+
 ## On-ramps
 
 A starting situation that generates work, then merges onto the main flow.
@@ -49,6 +56,7 @@ A starting situation that generates work, then merges onto the main flow.
 
 - **You just hit a defect and don't want to stop and fix it** → **`/to-bug`**. One defect in, one `BUG` Ticket out — product and workspace read from the repo you're standing in, expected/actual/repro lifted from the failing output already on screen. It's the *capture* on-ramp, not the fix: reach for it when the bug is real but now isn't the moment. Its one hard rule is that it **never invents a repro** — an unconfirmed symptom is filed `NEEDS_REFINEMENT` rather than dressed up with steps nobody has run. Distinguish it from its two neighbours: **`/diagnosing-bugs`** is when you're fixing it *now*, and **`/triage`** is for issues that are already filed, by someone else, and need routing. Filing one bug through **`/to-expo`** is the wrong shape — that slices plans, and it'll spin up a worktree to do it.
 - **The Metrics page's Points delivered line is flat, or a batch of tickets has no points** → **`/estimate-points`**. It reads the product from the repo, fetches the tickets with no points (done by default, planned on request, or named ones), scores them against a fixed rubric and anchor tickets, and writes the points back. The scale is fixed on purpose: change the anchors in `docs/agents/estimation.md`, never inside one run.
+- **A Pillar page is missing tickets, or open tickets have no repo label** → **`/label-tickets`**. It reads the product and the label rubric from the repo, adds the labels that are clear-cut (by rule, or from the ticket body), never removes one, and lists the rest for a human. Run it with a dry run first. `/to-expo` and `/to-bug` use the same rubric when they create tickets, so the sweep only catches what slipped through.
 
 - **A huge, foggy effort: a greenfield project or a huge feature build, too big for one session** → **`/wayfinder`**, the most cognitively demanding flow here. When the way from here to the destination isn't visible yet, it charts a **shared map** of **decision tickets** on the issue tracker and resolves them one at a time, producing **decisions, not deliverables**, until the fog is pushed back and the way is clear. Where **`/grill-with-docs`** sharpens an idea you can hold in one session, wayfinder is for the idea you can't, and it's slower and denser, so save it for exactly that, never a well-scoped feature.
 
@@ -60,6 +68,8 @@ Not feature work, just upkeep.
 
 - **`/improve-codebase-architecture`** runs whenever you have a spare moment to keep the codebase good for agents to operate in. It surfaces **deepening opportunities**; picking one _generates an idea_ you can take into the main flow at `/grill-with-docs`. It's the survey that finds the candidates; **`/codebase-design`** (below) is the bench you design the chosen one on.
 - **`/cleanup`** — upkeep of the *desk*, not the codebase, and the last step of a session. After work merges, its worktree stays on disk and its Ticket stays in `QA`; this tears down both, but only where GitHub confirms the PR actually merged. It ends with the **all-clear**: an explicit "nothing left in flight, close the tab" — or the list of what still wants you. What it declines to touch — a dirty worktree, a `QA` Ticket whose PR is still open — is the point. `/ship-this` and `/ship-ticket` hand off to it automatically once a merge is real; reach for it by hand when `QA` has become a graveyard, or with `--all` to sweep every stale worktree at once. Where a repo has `/setup-merge-hook` wired, the Ticket half happens on every merge and you only need this for the worktrees and the verdict.
+
+- **`/correct`** — when you keep correcting agents for the same mistake, or right after one correction you want enforced (`/correct <the correction>` skips the search). It mines commits, reverts, and review comments for mistake *classes*, then makes each impossible at the highest level that works — architecture, then types, then a lint whose error names the fix, then a test, docs last — proving each check fails on a real past mistake. Where a pattern is already common, it freezes the count with a ratchet instead of fixing every case. It keeps a rule table in the agent instruction file pairing each rule with what enforces it.
 
 ## Vocabulary underneath
 
@@ -94,9 +104,12 @@ Off the main flow entirely.
 - **`/ship-this`**: ship the current working copy with no ticket ceremony: commit, PR against the right base, the repo's automated review and its fixes, CI, squash-merge. It is the ticket-free sibling of `/ship-ticket`; use it for a one-off change that never had a ticket.
 - **`/teach`**: learn a concept over multiple sessions, using the current directory as a stateful workspace.
 - **`/writing-for-agents`** is the reference for writing documents agents consume: skills, AGENTS.md, pointed-at docs.
+- **`/ste`** — write or rewrite a ticket, PR body, PRD, page or report so that a person with no context can act on it. `/to-prd`, `/to-tickets`, `/to-expo`, `/to-bug`, `/ship-ticket` and the other skills that write text already use it, so type it only for text written outside them.
+- **`/reflect`** — at the end of a long session, mine the transcript for lessons that will still hold in six months and route each to an edit on a skill the session used. It presents Accepted, Rejected, and a Backlog of what should become a check (that's `/correct`'s job) and edits nothing until you approve.
+- **`/session-retro`** — after a session that was harder than it should have been, review how the agent worked and propose fixes to its *environment*: a navigation pointer, an automated check, a coding standard for `/code-review`, a cheaper tool, wider read access, or a pruned `AGENTS.md`. Where `/reflect` edits the skills a session used, this edits the repo around the agent; it hands skill edits to `/reflect` and repeated mechanical mistakes to `/correct`.
 
 ## Precondition
 
-**`/setup-syntro-skills`**: run before your first engineering flow to configure the issue tracker, triage labels, and doc layout the other skills assume. Custom issue trackers also work. It invokes **`/setup-git-flow`** as a sub-step to record the repo's branching model.
+**`/setup-expo-skills`**: run before your first engineering flow to configure the issue tracker, triage labels, and doc layout the other skills assume. Custom issue trackers also work. It invokes **`/setup-git-flow`** as a sub-step to record the repo's branching model.
 
 **`/setup-merge-hook`**: optional, once per repo, after `/setup-git-flow`. Scaffolds the GitHub Action that fires when a PR merges to the deploy trigger: promote Tickets `QA` → `DONE`, tick the merged scope's feature requirements as met, or both. Without it, those are manual steps after `/ship-ticket`.

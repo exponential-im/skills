@@ -1,0 +1,5 @@
+interface:
+  display_name: "Correct"
+  short_description: "Turn agent corrections into checks, with a ratchet for old code"
+policy:
+  allow_implicit_invocation: false

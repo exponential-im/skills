@@ -106,34 +106,34 @@ values, and list it as low-confidence.
 
 ## Default anchors
 
-Real tickets from the first calibrated run (CLEAR, 2026-10-29). *Team* marks
-estimates a human made before the skill existed.
+Made-up tickets for an online shop. They show the size of each step on the scale.
+A repo with its own history replaces them in `docs/agents/estimation.md` (step 4).
 
 | Pts | Ticket | Why |
 |---|---|---|
-| 1 | Sign-in shrinks to an orange pill when the sidebar collapses | one CSS fix |
-| 1 | Remove heat map on detection page | deletion |
-| 1 | CONTEXT.md: add Severity entry linking to an ADR | doc line |
-| 1 | Reconnect with IOM | an email |
-| 2 | Executive summary Download PDF / View full report buttons do nothing | wire two handlers |
-| 2 | Add to Settings page: Mobile Number | one field end-to-end |
-| 2 | Fold the version-tag job into the image build job | single CI change |
-| 2 | Improve visibility of blockages on maps *(team)* | styling on one layer |
-| 3 | Analysis regeneration gate: freshness + 24h floor + force | one rule, several cases, tests |
-| 3 | Add events.startedAt — parse event onset from signal text | column + parser |
-| 3 | Spike: MapLibre/OSM vs Mapbox streets + roads quality | timeboxed spike + write-up |
-| 3 | Global heatmap density band + zoom ladder *(team)* | one map feature |
-| 5 | decideImpactPrior, visibility rules and notification fan-out | several rules + fan-out |
-| 5 | My requests in the Inbox | new view over a new query |
-| 5 | Notion-style event preview sidebar | substantial new UI |
-| 5 | GeoJSON ingest / persist from an upstream service *(team)* | cross-system ingest |
-| 8 | Dagster OOM: killed step workers brick the run queue | prod root-cause + infra |
-| 8 | Modular, selectively-regenerated situation analysis | pipeline redesign |
-| 8 | Spanish (es) localization | app-wide |
-| 13 | Migrate production infra entirely to a new host | multi-week migration |
-| 13 | Resolve the issues causing dev-app to run out of memory *(team)* | open-ended prod investigation |
+| 1 | Cart button overlaps the logo on small screens | one CSS fix |
+| 1 | Remove the old banner from the home page | deletion |
+| 1 | Add "Parcel" to the glossary and link its ADR | doc line |
+| 1 | Ask the courier for a new test account | an email |
+| 2 | "Download invoice" and "View order" buttons do nothing | wire two handlers |
+| 2 | Add a phone number to the account page | one field end-to-end |
+| 2 | Run the version tag inside the build job | single CI change |
+| 2 | Make sold-out sizes easier to see | styling on one component |
+| 3 | Refresh stock levels: age limit, daily minimum and manual override | one rule, several cases, tests |
+| 3 | Add `orders.paidAt`, read from the payment message | column + parser |
+| 3 | Spike: compare two search services | timeboxed spike + write-up |
+| 3 | Price filter with a slider on the category page | one UI feature |
+| 5 | Decide who can get a refund, and tell the customer and the warehouse | several rules + fan-out |
+| 5 | "My returns" in the account area | new view over a new query |
+| 5 | Side panel that previews and edits an order | substantial new UI |
+| 5 | Import delivery zones from the courier's service | cross-system ingest |
+| 8 | Workers run out of memory and block the order queue | prod root-cause + infra |
+| 8 | Rebuild product recommendations so that each part updates alone | pipeline redesign |
+| 8 | Show the whole shop in Spanish | app-wide |
+| 13 | Move all production systems to a new host | multi-week migration |
+| 13 | Find and fix everything that makes checkout slow | open-ended prod investigation |
 
 ## Reference distribution
 
-First run (487 done tickets): 1 ≈ 7% · 2 ≈ 23% · 3 ≈ 32% · 5 ≈ 26% · 8 ≈ 11% · 13 < 1%.
+A typical backlog of a few hundred done tickets: 1 ≈ 7% · 2 ≈ 23% · 3 ≈ 32% · 5 ≈ 26% · 8 ≈ 11% · 13 < 1%.
 A run over similar work should land within a few points of each share.

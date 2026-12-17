@@ -1,0 +1,21 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: No private team names
+        run: python3 scripts/check_private_names.py
+      - name: Test the /ste check script
+        working-directory: skills/productivity/ste
+        run: python3 -m unittest test_check_terms

@@ -3,3 +3,6 @@ node_modules
 
 # Local git worktrees
 .worktrees/
+
+# Exponential ticket marker
+.exponential/

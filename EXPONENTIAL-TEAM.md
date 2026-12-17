@@ -1,6 +1,6 @@
 # Skills For The Exponential Team
 
-**This is the canonical doc for how we work with agent skills.** Read it end-to-end once; afterwards it's a reference. If anything here disagrees with another doc (including the upstream `README.md` or the vendored `docs/` pages), this doc wins — fix the other one.
+**This is the canonical doc for how we work with agent skills.** Read it end-to-end once; afterwards it's a reference. If anything here disagrees with another doc (including the public `README.md` or the vendored `docs/` pages), this doc wins — fix the other one.
 
 This is our fork of [mattpocock/skills](https://github.com/mattpocock/skills), rebuilt around [Exponential](https://www.exponential.im) as the tracker: two-zone PRDs, one-ticket-per-scope backlogs, and a git lifecycle that drives ticket status automatically.
 
@@ -32,7 +32,7 @@ Keep these in **one session, without clearing context** — the tickets should i
 
 1. **`/grill-with-docs`** — the agent interviews you in rounds (each round asks every question it can ask now, each with a recommended answer), challenges your terms against `GLOSSARY.md` and the ADRs, and updates them as decisions crystallise. It won't proceed until you confirm shared understanding.
 2. **`/to-prd`** — turns the settled conversation into the **human PRD**: a Knowledge page linked to an Exponential Feature (checking the registry first so it extends rather than duplicates), with scopes and EARS requirements as native, checkable rows.
-3. **`/to-robo-prd`** then **`/to-tickets`** — appends the **Agent PRD** (implementation decisions, testing decisions, scope map with tracer bullets, rejected alternatives) to the same page, then cuts the work into **few tickets** — default one per scope — with the vertical slices as **ordered actions** on each ticket. One ticket = one branch = one PR; one action = one commit. Branch names are pre-assigned, blocking edges wired, and it ends by printing a clean-context execution prompt.
+3. **`/to-robo-prd`** then **`/to-tickets`** — appends the **Agent PRD** (implementation decisions, testing decisions, scope map with tracer bullets, rejected alternatives) to the same page, then cuts the work into **few tickets** — default one per scope — with the vertical slices as **ordered actions** on each ticket. One ticket = one branch = one PR; one action = one commit. Branch names are pre-assigned, blocking edges wired, each ticket gets the workspace Pillars it belongs to, and it ends by printing a clean-context execution prompt.
 
 *(A loose plan that doesn't belong to a registry feature? Use `/to-expo` instead of steps 2–3.)*
 
@@ -64,6 +64,11 @@ Work one ticket at a time, in dependency order, each in a **fresh session** (pas
 | The agent's last message did not land | `/wait-what` — it says the same thing again in plain English, with the context you were missing |
 | The answer is in someone else's head | `/to-questionnaire` — writes a Markdown questionnaire for that person to fill in |
 | Quick design stress-test, no repo/artifacts | `/grill-me` (see FAQ for how it differs from `/grill-with-docs`) |
+| A diff or design you don't trust yet | `/interrogate` — sub-agents try to break it; only findings a rerun proves survive. Between `/implement` and `/ship-ticket` |
+| A small diff that could break something outside itself | `/blast-radius` — finds the one fact it's safe because of and proves it by running real code |
+| You keep correcting agents for the same mistake | `/correct` — makes each repeated mistake impossible at the highest level that works, and keeps the rule table |
+| A long session just ended and you learned things | `/reflect` — routes durable lessons to edits on the skills the session used; edits nothing until you approve |
+| A ticket, page or report that is hard to read | `/ste` — rewrites it in short, plain sentences with the team's terms, then tests it on a reader with no context |
 | Lost? | `/ask-matt` — describe your situation; it names the skill |
 
 ### If you know upstream's flow
@@ -79,10 +84,10 @@ Matt's canonical chain is `grill-with-docs → to-spec → to-tickets → implem
 | `code-review` | `/code-review` | Identical (it also runs inside `/implement` before each commit). |
 | `implement-spec` | not in this fork | It builds a whole spec on one integration branch. We keep one ticket, one branch, one PR, so the merge hook can close each ticket. The draft `/orchestrate-feature` is our parallel build. |
 | `pr` | `/pr` | Identical. The agent uses it when it writes a PR body by hand. `/ship-ticket` and `/ship-this` keep their own body template. |
-| `retro` | `/session-retro` | Renamed, same skill. gstack already installs a `/retro`, and a symlink install would overwrite it. |
+| `retro` | `/session-retro` | Renamed. Ours also hands skill edits to `/reflect` and repeated mistakes to `/correct`. gstack already installs a `/retro`, and a symlink install would overwrite it. |
 | `writing-great-skills` | `/writing-for-agents` | Upstream replaced the skill. The new one also covers `CLAUDE.md` / `AGENTS.md` and any doc an agent reads. |
 | `CONTEXT.md` | `GLOSSARY.md` | Upstream renamed the glossary file in 1.3.0. We follow. |
-| `setup-matt-pocock-skills` | `/setup-syntro-skills` | Renamed; same job, Exponential-aware. |
+| `setup-matt-pocock-skills` | `/setup-expo-skills` | Renamed; same job, Exponential-aware. |
 
 ## One-time setup
 
@@ -104,7 +109,7 @@ Three install modes — pick one. The difference matters; see the comparison tab
 **Mode A — the team standard (clone + symlink, user-global):**
 
 ```bash
-git clone git@github.com:positonic/skills.git ~/code/skills
+git clone git@github.com:exponential-im/skills.git ~/code/skills
 ~/code/skills/scripts/link-skills.sh
 ```
 
@@ -121,34 +126,43 @@ Because the links point at your working tree, this is also the contributor mode:
 In a terminal:
 
 ```bash
-claude plugin marketplace add positonic/skills
-claude plugin install syntro-skills@syntrofi
+claude plugin marketplace add exponential-im/skills
+claude plugin install expo-skills@exponential
 ```
 
 (Or the `/plugin` slash commands in a `claude` CLI session, or the **Manage Plugins** UI in the VSCode extension.) One-time; when we bump the plugin version on `main`, your install updates itself. Ships only the promoted skill set — no in-progress drafts. Don't combine with Mode A — you'd get every skill twice.
+
+If you installed the plugin under its old name, `syntro-skills`, it gets no more updates. Replace it once:
+
+```bash
+claude plugin uninstall syntro-skills@syntrofi
+claude plugin marketplace remove syntrofi
+claude plugin marketplace add exponential-im/skills
+claude plugin install expo-skills@exponential
+```
 
 **Mode C — per-project copies (cherry-picking a subset):**
 
 ```bash
 cd <your-repo>
-npx skills@latest add positonic/skills
+npx skills@latest add exponential-im/skills
 ```
 
-A picker appears. Always include `setup-syntro-skills`; include the rest based on taste. Note: re-run after each release, and delete stale copies yourself when skills are renamed.
+A picker appears. Always include `setup-expo-skills`; include the rest based on taste. Note: re-run after each release, and delete stale copies yourself when skills are renamed.
 
 ### 3. Run setup in each repo
 
 In a fresh Claude Code session opened in the target repo:
 
 ```
-/setup-syntro-skills
+/setup-expo-skills
 ```
 
 It probes for the Exponential CLI and proposes Exponential as the tracker, asks which workspace + product this repo maps to, and writes:
 
 - `docs/agents/issue-tracker.md` — the CLI commands, triage status mapping, and **Wayfinding operations** (how `/wayfinder` expresses its map on Exponential), with your workspace/product baked in
 - `docs/agents/triage-labels.md` — the canonical triage role vocabulary
-- `docs/agents/domain.md` — where `GLOSSARY.md` and ADRs live. The glossary was called `CONTEXT.md` before v3.0.0. If the repo still has a `CONTEXT.md`, the setup offers to `git mv` it to `GLOSSARY.md`: accept, because the skills now read and write only `GLOSSARY.md`.
+- `docs/agents/domain.md` — where `GLOSSARY.md` and ADRs live. The glossary was called `CONTEXT.md` before v4.0.0. If the repo still has a `CONTEXT.md`, the setup offers to `git mv` it to `GLOSSARY.md`: accept, because the skills now read and write only `GLOSSARY.md`.
 - An `## Agent skills` block in `CLAUDE.md` / `AGENTS.md` pointing at the above
 
 It also invokes `/setup-git-flow` as a sub-step: detects your repo's branching model (trunk-based, `develop → main`, or full `develop → staging → main`) from the remote branches, confirms with you, and writes `docs/agents/git-flow.md`. `/start-ticket` and `/ship-ticket` read it to pick the right base branch; `/setup-merge-hook` reads it to know which merge triggers `DONE`.
@@ -182,7 +196,7 @@ Without any of this, tickets stay in `QA` after `/ship-ticket` — run `/cleanup
 | Upgrades | `scripts/upgrade.sh` (one command) | **Automatic** on version bump | Manual re-run per release |
 | Handles renames/deletions? | Yes — `upgrade.sh` prunes | Yes | No — stale copies linger |
 | Sees uncommitted changes? | Yes (immediate) | No | No |
-| Respects `plugin.json` filter? | No — links the promoted skills **and** the in-progress drafts (not `misc/` or `deprecated/`) | Yes — exactly the promoted set | Yes — curated, with a picker |
+| Respects `plugin.json` filter? | No — links the promoted skills, the in-progress drafts **and** `personal/` (not `misc/` or `deprecated/`) | Yes — exactly the promoted set | Yes — curated, with a picker |
 | Install scope | User-global (`~/.claude/skills/`, everywhere) | User-global (managed by Claude Code) | Project-scoped (`.claude/` in the current repo) |
 | Right for | The team default: day-to-day use *and* editing skills without reinstall round-trips. | Set-and-forget: same curated set, zero maintenance, no clone needed. | Cherry-picking a subset, or hacking copies in one repo. |
 
@@ -190,7 +204,7 @@ Without any of this, tickets stay in `QA` after `/ship-ticket` — run `/cleanup
 
 ## The Ticket lifecycle, at a glance
 
-Once `/setup-syntro-skills` and `/setup-merge-hook` are wired, every state transition is driven by a skill or the merge event — no manual status updates needed.
+Once `/setup-expo-skills` and `/setup-merge-hook` are wired, every state transition is driven by a skill or the merge event — no manual status updates needed.
 
 | Action | Ticket status |
 |---|---|
@@ -268,7 +282,7 @@ Both run the same round-by-round interview to stress-test a plan. The difference
 - Cross-references claims with the actual code and surfaces contradictions
 - Writes documentation inline as decisions crystallise — updates `GLOSSARY.md` when a term is resolved, offers ADRs sparingly (only when the decision is hard to reverse, surprising, and a real trade-off)
 
-**Both record your decisions in Exponential** when the repo tracks work there. Each question is logged on the feature as a draft (`Q5 (D-0006): …`) under the agent's identity, and your answer is quoted into it. At the end you get a table and one question: "Record these as your decisions?" On yes, your own CLI login confirms them, so answered ones become Accepted with you as decider. You never open the app. See [`EXPONENTIAL-DECISIONS.md`](skills/productivity/grilling/EXPONENTIAL-DECISIONS.md).
+**Both record your decisions in Exponential** when the repo tracks work there. At the start the agent asks which feature, Pillar and ticket the session belongs to. Each question is logged on the feature as a draft (`Q5 (D-0006): …`) under the agent's identity, filed under the Pillar and linked to the ticket, and your answer is quoted into it. Each resolved decision gets a short name (six words or fewer, stating the outcome) and a one-sentence statement in plain words, so someone who was not in the session, such as a Product Owner, can read it. At the end you get a table and one question: "Record these as your decisions?" On yes, your own CLI login confirms them, so answered ones become Accepted with you as decider. You never open the app. See [`EXPONENTIAL-DECISIONS.md`](skills/productivity/grilling/EXPONENTIAL-DECISIONS.md).
 
 **Rule of thumb**: use `/grill-me` for a quick design stress-test on something throwaway or pre-repo; use `/grill-with-docs` when the plan touches a real codebase with a domain language you want to keep coherent and documented.
 
@@ -288,19 +302,19 @@ You need a Mode A install (clone + symlinks) — your edits take effect in the n
 
 4. **If you're promoting a skill** to `engineering/` or `productivity/`, the repo's `CLAUDE.md` requires updating: the top-level `README.md`, the bucket's `README.md`, and `.claude-plugin/plugin.json`. Drafts in `in-progress/` must **not** appear in any of those. Run `claude plugin validate . --strict` after touching the manifests.
 
-5. **Open a PR** against `main` on `positonic/skills`. Don't push directly to `main` — others install from it. If your PR adds, renames or removes a skill, add a changeset (`npx changeset`, package `syntro-skills`). Do not edit the version by hand: after your PR merges, the Release workflow opens a "chore: version skills" PR that raises `package.json` and `plugin.json` together, and plugin-mode users get the update when that PR merges.
+5. **Open a PR** against `main` on `exponential-im/skills`. Don't push directly to `main` — others install from it. If your PR adds, renames or removes a skill, add a changeset (`npx changeset`, package `expo-skills`). Do not edit the version by hand: after your PR merges, the Release workflow opens a "chore: version skills" PR that raises `package.json` and `plugin.json` together, and plugin-mode users get the update when that PR merges.
 
 6. **After merge**, announce it; teammates upgrade with `scripts/upgrade.sh`.
 
 ### How do we sync with upstream (mattpocock/skills)?
 
-`git fetch upstream && git merge upstream/main` on a branch, then resolve by the policy in `CLAUDE.md` ("Fork conventions"): our planning-suite names win on collisions (`to-prd`, `to-robo-prd`, `to-tickets`, `setup-syntro-skills`); upstream's craft content is adopted and adapted. Port improvements into our versions rather than taking upstream's files. `CLAUDE.md` also lists the upstream skills we rename (`retro` → `session-retro`), the ones we leave out (`implement-spec`), and the upstream files we delete on every sync.
+`git fetch upstream && git merge upstream/main` on a branch, then resolve by the policy in `CLAUDE.md` ("Fork conventions"): our planning-suite names win on collisions (`to-prd`, `to-robo-prd`, `to-tickets`, `setup-expo-skills`); upstream's craft content is adopted and adapted. Port improvements into our versions rather than taking upstream's files. `CLAUDE.md` also lists the upstream skills we rename (`retro` → `session-retro`), the ones we leave out (`implement-spec`), and the upstream files we delete on every sync.
 
 ## Tips and gotchas
 
 - **Upgrading is always** `~/code/skills/scripts/upgrade.sh` (Mode A). It pulls, re-links, and prunes stale symlinks from renames.
 - **New skills appear in your *next* session** — the slash-command list is loaded at session start.
-- **`/setup-syntro-skills` is per-repo.** Run it once per repo. Re-run if you switch trackers or want to start clean.
+- **`/setup-expo-skills` is per-repo.** Run it once per repo. Re-run if you switch trackers or want to start clean.
 - **You can hand-edit `docs/agents/*.md` after setup.** The other skills read these files; edits stick.
 - **Triage roles use Exponential ticket statuses directly** — no labels, no body markers. Each role maps to a unique `ticket.status` so `/triage` can route on a single `--status` filter.
 - **The `exponential` CLI must be on `$PATH` and authed** for any of the publish/read skills to work. If they fail with auth errors, run `exponential auth login` again.
@@ -308,4 +322,4 @@ You need a Mode A install (clone + symlinks) — your edits take effect in the n
 
 ## Credits & upstream
 
-Forked from [mattpocock/skills](https://github.com/mattpocock/skills) — the upstream `README.md` in this repo has Matt's longer essay on *why* these skills exist (the four failure modes, the Pragmatic Programmer / DDD framings). Worth reading for the deeper rationale; not required to use the tools day-to-day. The vendored `docs/engineering/` and `docs/productivity/` pages are upstream's human docs — useful reference, but where they name `to-spec` or upstream's ticket model, translate via the table above; this doc is our canon.
+Forked from [mattpocock/skills](https://github.com/mattpocock/skills) — [Matt's README](https://github.com/mattpocock/skills#readme) has the longer essay on *why* these skills exist (the four failure modes, the Pragmatic Programmer / DDD framings). Worth reading for the deeper rationale; not required to use the tools day-to-day. The vendored `docs/engineering/` and `docs/productivity/` pages are upstream's human docs — useful reference, but where they name `to-spec` or upstream's ticket model, translate via the table above; this doc is our canon.

@@ -6,7 +6,7 @@ set -euo pipefail
 #   2. re-link every skill into the harness skill dirs,
 #   3. prune symlinks left dangling by renamed or deleted skills.
 #
-# Plugin installs (`claude plugin install syntro-skills@syntrofi`) don't need
+# Plugin installs (`claude plugin install expo-skills@exponential`) don't need
 # this — they update automatically when the plugin version is bumped.
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"

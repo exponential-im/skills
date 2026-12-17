@@ -1,14 +1,15 @@
 {
-  "name": "syntro-skills",
-  "version": "2.2.0",
+  "name": "expo-skills",
+  "version": "3.0.0",
   "private": true,
-  "description": "Syntrofi's agent skills for real engineering",
+  "description": "Exponential's agent skills for real engineering",
   "repository": {
     "type": "git",
-    "url": "https://github.com/positonic/skills"
+    "url": "https://github.com/exponential-im/skills"
   },
   "license": "MIT",
   "scripts": {
+    "prepare": "git config core.hooksPath .githooks",
     "changeset": "changeset",
     "version": "changeset version && node scripts/sync-plugin-version.mjs",
     "check-plugin-version": "node scripts/sync-plugin-version.mjs --check"

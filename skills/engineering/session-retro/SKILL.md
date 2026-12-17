@@ -1,6 +1,6 @@
 ---
 name: session-retro
-description: "Conduct a retrospective on a coding session."
+description: "Conduct a retrospective on a coding session: suggest fixes to the agent's environment (navigation pointers, checks, standards, tool economy, information access)."
 disable-model-invocation: true
 ---
 
@@ -22,7 +22,7 @@ The user has asked for a **retrospective**. You are suggesting improvements to t
 - **No-ops**: look for instructions in steering files that don't modify the agent's behavior. _Use when_ the steering files are large and unwieldy.
 - **Information access**: look for opportunities to increase the agent's access to information. Teeing dev server logs, readonly access to third-party services. _Use when_ a crucial piece of information was not available to the agent.
 
-4. Present these candidates to the user, in order of severity.
+4. Present these candidates to the user, in order of severity. Name each candidate's hand-off: an edit to a skill the session used goes to `/reflect`, and a mechanical mistake that has happened before in this repo goes to `/correct`, which proves the check fails on the past mistake.
 
 ## Reference
 

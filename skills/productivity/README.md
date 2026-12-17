@@ -18,3 +18,4 @@ Model- or user-reachable (rich trigger phrasing so the model can reach for them)
 
 - **[grilling](./grilling/SKILL.md)**: Interview the user relentlessly about a plan, decision, or idea until every branch of the design tree is resolved.
 - **[writing-for-agents](./writing-for-agents/SKILL.md)**: Writing documents for agents: skills, AGENTS.md/CLAUDE.md, and any doc an agent reaches by a pointer.
+- **[ste](./ste/SKILL.md)**: The writing standard for text that other people read, based on ASD-STE100 Simplified Technical English: point first, one word for one meaning, short active sentences. Uses the repo's terms file, checks the draft with a script, and tests it on a reader with no context. Every skill that writes a ticket, PR body, PRD or report uses it.

@@ -1,10 +1,10 @@
 ---
-name: setup-syntro-skills
+name: setup-expo-skills
 description: "Configure this repo for the engineering skills: set up its issue tracker, triage label vocabulary, and domain doc layout. Run once before first use of the other engineering skills."
 disable-model-invocation: true
 ---
 
-# Setup Syntro Skills
+# Setup Exponential Skills
 
 Scaffold the per-repo configuration that the engineering skills assume:
 
@@ -33,7 +33,7 @@ Look at the current repo to understand its starting state. Read whatever exists;
 
 Summarise what's present and what's missing. Then take the sections in order. One section, one answer, then the next.
 
-Lead each section with the recommended answer so the user can accept it in a word. Give a one-line explainer only when the choice genuinely branches; skip the section entirely when exploration already settled it (Section B when `triage` isn't installed, Section C when there's no monorepo).
+Lead each section with the recommended answer so the user can accept it in a word. Give a one-line explainer only when the choice genuinely branches; skip the section entirely when exploration already settled it (Section B when `triage` isn't installed, the layout question in Section C when there's no monorepo).
 
 **Section A: Issue tracker.**
 
@@ -69,6 +69,12 @@ The defaults are the five canonical roles, each label string equal to its name: 
 **Section C: Domain docs.** Default to **single-context** (one `GLOSSARY.md` + `docs/adr/` at the repo root). This fits almost every repo; write it without asking.
 
 Offer **multi-context** (a root `GLOSSARY-MAP.md` pointing to per-context `GLOSSARY.md` files) only when exploration found monorepo signals. Then confirm which layout they want.
+
+Then ask exactly one question:
+
+> Does your team keep one list of agreed terms for several repos? (default: **no**)
+
+On **yes**, ask where the file is: a path in this repo, or `<owner>/<repo>:<path>`. Check that you can read it. Then write it as a `- **Terms file**: ` line, outside the code block, in `docs/agents/domain.md`. `/ste` and its check script read that line. On **no**, write no such line: `/ste` uses `GLOSSARY.md`. If `domain.md` already has the line, keep it and skip the question. Never suggest a file from another team or organisation.
 
 **Section D — Git flow.**
 
@@ -134,7 +140,7 @@ Then write the docs files using the seed templates in this skill folder as a sta
 - [issue-tracker-exponential.md](./issue-tracker-exponential.md): Exponential issue tracker
 - [issue-tracker-local.md](./issue-tracker-local.md): local-markdown issue tracker
 - [triage-labels.md](./triage-labels.md): label mapping (only if `triage` is installed)
-- [domain.md](./domain.md): domain doc consumer rules + layout
+- [domain.md](./domain.md): domain doc consumer rules + layout, and the terms file if the team has one
 
 When using the Exponential preset, substitute the captured workspace, product, and (optional) default-feature values for the `<workspace-slug-or-cuid>`, `<product-slug-or-cuid>`, and `<feature-cuid>` placeholders before writing.
 

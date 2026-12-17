@@ -16,7 +16,7 @@ This skill writes the **Agent PRD**: the bottom zone of a feature's PRD page, ca
 
 3. **Explore the codebase** until you can name the actual modules, interfaces, and schema objects the work touches. Every implementation decision you write must be checked against the code as it is today - respect ADRs and use the domain glossary's vocabulary. Where the conversation left a decision open, either resolve it from the code or list it explicitly as an open decision; never guess silently.
 
-4. **Write the Agent PRD** using the template below and append it to the page body:
+4. **Write the Agent PRD** using the template below. Write it with `/ste`. Append it to the page body:
 
    - Read the current body (`pages get`), append the section, write the whole body back: `exponential pages update --id <page-id> --body-file <path>`.
    - If a `## Agent PRD` section already exists, replace it in place (idempotent re-run) - do not stack a second one.

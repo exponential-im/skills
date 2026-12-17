@@ -1,5 +1,5 @@
 interface:
-  display_name: "Setup Syntro Skills"
+  display_name: "Setup Exponential Skills"
   short_description: "Configure a repo for the skills"
 policy:
   allow_implicit_invocation: false
