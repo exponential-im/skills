@@ -52,6 +52,7 @@ Settings in `placements.json`:
 | `paths`, `repos`, `prOrgs` | workspace by folder prefix, repo name, PR org |
 | `meetings.selfEmails`, `meetings.privateWorkspace` | who you are in meeting invites; where imported meetings go |
 | `sessions` | hand placements per session id |
+| `meetings.placed` | hand placements per Exponential meeting id, same shape as `sessions` |
 
 The agent's CLI login lives in `~/.config/agent-homes/claude` (override with
 `DAILY_WORKLOG_AGENT_HOME`). Granola imports are written to `inbox/` in the skill folder,
@@ -172,7 +173,7 @@ Meetings become Proposed time too, in two steps (`scripts/meetings.py`):
    **summary only**, never private notes or transcripts) into
    `inbox/granola-YYYY-MM-DD.json`, then runs `daily_worklog.py --import-meetings <file>`.
    Each meeting is created in the user's **Personal workspace** (`placements.json`
-   `meetings.privateWorkspace`), so only he sees it, with `--external-id granola:<id>`,
+   `meetings.privateWorkspace`), so only the user sees it, with `--external-id granola:<id>`,
    which makes a re-run return the existing meeting. A meeting already recorded in
    Exponential within 15 minutes of the same start is not duplicated; it only gets its
    duration filled in. Recordings under 2 minutes are skipped.
@@ -180,10 +181,12 @@ Meetings become Proposed time too, in two steps (`scripts/meetings.py`):
    email in `meetings.selfEmails`, or imported by this routine) that started on the day:
    one Action per meeting (`--source-type exponential-meeting`), one entry with source
    `meeting` and ref `meeting:<id>`. The end is `meetingDate + durationSeconds`, else the
-   recording's `createdAt` when it lands within 4h. **Placement:** the meeting's own project
-   (the user filed it, so high confidence); a private, unfiled meeting gets the AI project pick
-   instead. Filing a meeting into a project shares it with that project's team and moves
-   its time on the next run.
+   recording's `createdAt` when it lands within 4h. **Placement:** a hand placement in
+   `meetings.placed.<meetingId>` (`{workspace, ticket|project, label}`) first; then the
+   meeting's own project (the user filed it, so high confidence); a private, unfiled
+   meeting gets the AI project pick instead. Filing a meeting into a project shares it
+   with that project's team and moves its time on the next run, so to move only the
+   time of a private meeting, use `meetings.placed`.
 
 A day with no conversations still logs its meetings. To backfill a past range, write one
 inbox file per day, then for each day run `--import-meetings <file>` and

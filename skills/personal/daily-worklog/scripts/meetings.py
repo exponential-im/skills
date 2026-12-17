@@ -152,7 +152,15 @@ def log_meetings(day, directories, args):
 def _log_one(meeting, start, end, directories, args):
     workspace = (meeting.get("workspace") or {}).get("slug") or meeting.get("workspaceId")
     private = workspace == _settings().get("privateWorkspace")
-    if meeting.get("projectId") and not private:
+    placed = w.PLACEMENTS.get("meetings", {}).get("placed", {}).get(meeting["id"]) or {}
+    if placed.get("ticket") or placed.get("project"):
+        # Placed by hand: never re-resolve it, and never file the meeting itself
+        # (filing shares a private meeting with the project's team).
+        kind = "ticket" if placed.get("ticket") else "project"
+        resolution = {"kind": kind, "id": placed[kind], "confidence": "high",
+                      "label": placed.get("label", placed[kind]), "how": "placements.json"}
+        workspace = placed.get("workspace", workspace)
+    elif meeting.get("projectId") and not private:
         resolution = {"kind": "project", "id": meeting["projectId"], "confidence": "high",
                       "label": (meeting.get("project") or {}).get("name", meeting["projectId"]),
                       "how": "the meeting's own project"}
@@ -182,8 +190,8 @@ def _log_one(meeting, start, end, directories, args):
 
     upsert = ["actions", "upsert", "--source-type", "exponential-meeting", "--source-id", meeting["id"],
               "-t", (meeting.get("title") or "Meeting")[:80], "--workspace", workspace or w.WORKSPACE]
-    if resolution["kind"] == "project":
-        upsert += ["--project", resolution["id"]]
+    if resolution["kind"] in ("project", "ticket"):
+        upsert += [f"--{resolution['kind']}", resolution["id"]]
     record = {"title": meeting.get("title"), "start": start, "end": end, "resolution": resolution,
               "workspace": workspace}
     if args.dry_run:
