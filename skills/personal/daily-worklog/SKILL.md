@@ -24,6 +24,7 @@ python3 ~/.claude/skills/daily-worklog/scripts/daily_worklog.py
 | `--date YYYY-MM-DD` | run for another day |
 | `--dry-run` | print the planned upserts and the batch JSON, write nothing (still asks Jev — read-only) |
 | `--no-ai` | skip the AI project pick |
+| `--meetings-only` | log only the day's attended Meetings and leave the Claude conversations alone. Use it to backfill meetings into days already logged: re-running a whole old day can double-count fork entries and clear hand placements |
 | `--summary` | end-of-day: log today (or `--date`), then print the short summary the 18:00 task emails (`scripts/daily_summary.py`) |
 
 Exit code is non-zero if any conversation failed; the others still get written.
@@ -183,6 +184,11 @@ Meetings become Proposed time too, in two steps (`scripts/meetings.py`):
    (the user filed it, so high confidence); a private, unfiled meeting gets the AI project pick
    instead. Filing a meeting into a project shares it with that project's team and moves
    its time on the next run.
+
+A day with no conversations still logs its meetings. To backfill a past range, write one
+inbox file per day, then for each day run `--import-meetings <file>` and
+`--date <day> --meetings-only` (`--dry-run` first). Leave out personal meetings before
+the import: each meeting imported becomes Proposed time.
 
 Needs exponential-cli 1.41.0+ (`meetings create --external-id`, `time log --source meeting`);
 on an older CLI the meetings section prints that it was skipped.
