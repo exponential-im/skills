@@ -35,4 +35,4 @@ Resolve each destination before asking: `readlink -f ~/.claude/skills/<skill>/SK
 
 ## 4. Edit
 
-After approval, edit the destination files. Each meaning lives in one place; sharpen a step's completion criterion rather than adding prose around it; delete any line the agent already obeys by default. Commit nothing and open no PR; tell the user the files are changed, that `/ship-this` lands them, and that `/writing-great-skills` is the reference if they want to review the edits against it.
+After approval, edit the destination files. Each meaning lives in one place; sharpen a step's completion criterion rather than adding prose around it; delete any line the agent already obeys by default. Commit nothing and open no PR; tell the user the files are changed, that `/ship-this` lands them, and that `/writing-for-agents` is the reference if they want to review the edits against it.

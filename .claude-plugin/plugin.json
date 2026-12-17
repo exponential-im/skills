@@ -51,12 +51,15 @@
     "./skills/engineering/correct",
     "./skills/engineering/reflect",
     "./skills/engineering/session-retro",
-    "./skills/engineering/resolving-merge-conflicts",
+    "./skills/engineering/pr",
+    "./skills/engineering/wizard",
     "./skills/productivity/grill-me",
     "./skills/productivity/grilling",
     "./skills/productivity/handoff",
     "./skills/productivity/ste",
     "./skills/productivity/teach",
-    "./skills/productivity/writing-great-skills"
+    "./skills/productivity/to-questionnaire",
+    "./skills/productivity/wait-what",
+    "./skills/productivity/writing-for-agents"
   ]
 }

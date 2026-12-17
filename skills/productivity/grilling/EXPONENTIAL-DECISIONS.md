@@ -63,7 +63,7 @@ A decision has three parts: a **name**, a **statement** and a **body**. The read
 The statement is one sentence, two at most. It says what changes for the product or its users, in plain words.
 
 - It stands alone. Do not use "the flag", "the rule", "option a" or other words that need the session.
-- It uses only terms from the project's glossary (`CONTEXT.md`) or the feature's Terms table. Describe anything else in plain words.
+- It uses only terms from the project's glossary (`GLOSSARY.md`) or the feature's Terms table. Describe anything else in plain words.
 - It has no file paths, function names, internal stage names or ticket shorthand.
 
 | | Statement |
@@ -145,9 +145,11 @@ If the link fails, tell the developer in one line and carry on. Do not run it as
 
 Put the label in the question you ask: **"Q5 (D-0006): …"**.
 
+`/grilling` asks a round of several questions at once. Log every question in the round before you send it, so each one carries its label.
+
 ## For each reply (agent identity)
 
-Sort the reply into one of these:
+A reply usually answers several questions of the round. Sort each answer into one of these:
 
 - **A clear answer.** "Yes" or "agree" to your recommendation, a chosen option, or the developer's own stated answer. Update the decision:
   - `--statement`: the resolved decision as "Name: sentence", following [Writing a decision](#writing-a-decision).

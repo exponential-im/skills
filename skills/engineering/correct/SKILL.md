@@ -22,7 +22,7 @@ Read the record before you theorise:
 
 - Recent commits and reverts (`git log --oneline -200`, and anything whose subject starts with `revert` or `fix`).
 - Review comments on recent PRs (`gh pr list --state merged --limit 30`, then `gh api repos/{owner}/{repo}/pulls/<n>/comments`), including the automated reviewer's.
-- The agent instruction files (`CLAUDE.md`, `AGENTS.md`), `CONTEXT.md`, and the ADRs: rules already written down are the ones that keep failing to hold.
+- The agent instruction files (`CLAUDE.md`, `AGENTS.md`), `GLOSSARY.md`, and the ADRs: rules already written down are the ones that keep failing to hold.
 - Code comments that explain a workaround.
 
 Group the mistakes into classes. A class counts once it has happened twice. The correction that brought you here is one occurrence; find the other.

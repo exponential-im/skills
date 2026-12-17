@@ -17,7 +17,7 @@ Read `docs/agents/domain.md` at the repo root. If it has a `**Terms file**` line
 gh api "repos/<owner>/<repo>/contents/<path>" -H "Accept: application/vnd.github.raw"
 ```
 
-Then read the repo's `CONTEXT.md`, if it has one. Where the two disagree, the terms file wins. With neither, use the names that the code and the UI use.
+Then read the repo's `GLOSSARY.md`, if it has one. Where the two disagree, the terms file wins. With neither, use the names that the code and the UI use.
 
 ## 2. State the point
 
