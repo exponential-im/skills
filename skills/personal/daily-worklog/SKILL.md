@@ -52,6 +52,7 @@ Settings in `placements.json`:
 | `paths`, `repos`, `prOrgs` | workspace by folder prefix, repo name, PR org |
 | `meetings.selfEmails`, `meetings.privateWorkspace` | who you are in meeting invites; where imported meetings go |
 | `sessions` | hand placements per session id |
+| `meetings.enabled` | `true` turns meetings on; **off by default**, because the AI pick reads meeting text and a meeting title can land in a shared workspace |
 | `meetings.placed` | hand placements per Exponential meeting id, same shape as `sessions` |
 
 The agent's CLI login lives in `~/.config/agent-homes/claude` (override with
@@ -165,6 +166,8 @@ those minutes and won. **`left`** means the entry is already CONFIRMED (he confi
 edited it); the routine never touches it again, including its start and end.
 
 ## Meetings (decision 2026-11-29)
+
+**Off by default.** Nothing below runs unless `meetings.enabled` is `true` in `placements.json`. With it off, `--import-meetings` and the meetings section only print that meetings are off.
 
 Meetings become Proposed time too, in two steps (`scripts/meetings.py`):
 
