@@ -12,13 +12,14 @@ It needs the Claude desktop app, because it uses the app's session tools: `list_
 ## Usage
 
 ```
-/sweep-sessions [--dry-run] [--ask] [--idle-days N] [--section <name>]
+/sweep-sessions [--dry-run] [--ask] [--idle-days N] [--section <name> | --recents]
 ```
 
 - `--dry-run`: show the table and stop. Archive nothing, send nothing.
 - `--ask`: ask before each archive, also for the clear cases.
 - `--idle-days N`: a session with no pull request counts as idle after N days without activity. The default is 2.
 - `--section <name>`: sweep only the sessions in one sidebar section.
+- `--recents`: sweep only the sessions that are in no section. A session the user filed in a section is then left alone.
 
 ## Rules
 
@@ -30,7 +31,7 @@ It needs the Claude desktop app, because it uses the app's session tools: `list_
 
 ## 1. List the sessions
 
-Call `list_sessions` with `limit: 100`. Do not include archived sessions. With `--section`, pass the section as `group`.
+Call `list_sessions` with `limit: 100`. Do not include archived sessions. With `--section`, pass the section as `group`. With `--recents`, keep only the sessions whose `group` is null.
 
 Keep these fields for each session: `sessionId`, `title`, `label`, `state`, `isRunning`, `pinned`, `sideChat`, `nestedUnder`, `cwd`, `branch`, `prNumber`, `prState`, `prLinkedByClaude`, `lastActivityAt`.
 
@@ -62,7 +63,13 @@ Check the groups in this order. The first one that fits wins.
 
 A scheduled run that ended with an error goes in **Needs you**.
 
-A session that is pinned stays where it is in every case. Put it in the table and write "pinned" in the last column.
+## Sessions to keep
+
+Some sessions are worth keeping open after their pull request merges: a long thread with context that is hard to build again. The user marks such a session by pinning it. A pin is one click, it shows in the sidebar, and the app also refuses to archive a pinned session.
+
+A pinned session stays where it is in every case. Send it nothing and do not archive it. Put it in the table under **Kept** and write "pinned" as the evidence.
+
+If the user says "keep this one" about a session in the table, offer to pin it, so the next sweep leaves it alone.
 
 ## 4. Check the worktree before any archive
 
@@ -84,7 +91,7 @@ Any other result puts the session in **Not safe to archive**. If the folder is g
 
 ## 5. Show one table
 
-Show the groups that need the user first: **Needs you**, **Not safe to archive**, **Open thread**. Then **Working**. Then **Finished**, and last the two groups that need a yes.
+Show the groups that need the user first: **Needs you**, **Not safe to archive**, **Open thread**. Then **Working**. Then **Finished**, then the two groups that need a yes, and last **Kept**.
 
 Give each session one row with four parts:
 
