@@ -72,7 +72,17 @@ def meeting_window(meeting):
 # ------------------------------------------------------------------ import
 
 
+OFF = ("meetings are off: set meetings.enabled to true in placements.json to turn them on "
+       "(they send meeting text to the AI pick and can file titles in shared workspaces)")
+
+
+def enabled():
+    return _settings().get("enabled") is True
+
+
 def import_granola(path, dry_run=False):
+    if not enabled():
+        return [("(none)", OFF, None)]
     items = json.load(open(path))
     existing = visible_meetings()
     by_external = {m.get("sessionId"): m for m in existing if m.get("sessionId")}
@@ -135,6 +145,8 @@ def _cli_takes_meeting_source():
 
 def log_meetings(day, directories, args):
     """One Proposed entry per attended Meeting that started on `day`."""
+    if not enabled():
+        return [], OFF
     if not _cli_takes_meeting_source():
         return [], "CLI too old for the meeting time source (needs exponential-cli 1.41.0+)"
     records = []
