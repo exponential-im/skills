@@ -1,0 +1,27 @@
+{
+  "description": "Exponential identity guard and decision consent. Both do nothing until an agent token is installed in the agent home.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/exponential-identity-guard.sh\"",
+            "statusMessage": "Checking Exponential identity"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/exponential-decision-consent.sh\""
+          }
+        ]
+      }
+    ]
+  }
+}
